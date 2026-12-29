@@ -45,6 +45,9 @@ if [[ "$MODE" == "i2v" && ! -f "$IMAGE_PATH" ]]; then
   echo "Input image not found: $IMAGE_PATH"
   exit 1
 fi
+if [[ "$MODE" == "i2v" ]]; then
+  IMAGE_PATH="$(cd "$(dirname "$IMAGE_PATH")" && pwd)/$(basename "$IMAGE_PATH")"
+fi
 
 if [[ ! -d "$UPSTREAM_DIR" ]]; then
   echo "Upstream code is missing. Run: bash scripts/setup.sh"
