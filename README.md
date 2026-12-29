@@ -23,7 +23,9 @@ An Android tablet is not a supported local generation target for this GPU-based 
 ## What is in this repository
 
 - `scripts/check_environment.py` — reports OS, Python, NVIDIA driver/GPU visibility, CUDA toolkit visibility, and PyTorch CUDA availability.
-- `scripts/setup.sh` — checks basic prerequisites, clones the official upstream repository into `third_party/LTX-2`, and runs the upstream `uv sync --extra natten` setup.
+- `scripts/setup.sh` — checks basic prerequisites, clones the official upstream repository into `third_party/LTX-2`, and installs its dependencies.
+- `scripts/download_models.sh` — downloads the official LTX-2.5 distilled components after you accept the model terms and authenticate with Hugging Face.
+- `scripts/generate.sh` — runs the official distilled pipeline for text-to-video (`t2v`) or image-to-video (`i2v`).
 - `prompts/text-to-video.txt` — a sample text-to-video prompt.
 - `prompts/image-to-video.txt` — a sample image-to-video prompt.
 - `.gitignore` — excludes local environments, model files, and generated outputs.
@@ -48,7 +50,27 @@ These helper files have been committed, but **local setup and video generation h
 
    The script clones the official LTX-2 codebase into `third_party/LTX-2` and installs its dependencies. It does not download model weights or generate a video.
 
-5. Read the upstream README and follow its current inference instructions from inside `third_party/LTX-2`.
+5. Accept the model terms at https://huggingface.co/Lightricks/LTX-2.5, then authenticate and download the model components:
+
+   ```bash
+   cd third_party/LTX-2
+   uv pip install "huggingface_hub[cli]"
+   hf auth login
+   cd ../..
+   bash scripts/download_models.sh
+   ```
+
+6. Generate a video:
+
+   ```bash
+   # Text-to-video
+   bash scripts/generate.sh t2v "A cinematic wide shot of a quiet mountain lake at sunrise, gentle mist, slow camera push-in."
+
+   # Image-to-video
+   bash scripts/generate.sh i2v "The camera slowly moves forward as the trees sway in a light breeze." path/to/your-image.jpg
+   ```
+
+   Optional settings: `SEED=42 NUM_FRAMES=121 OUTPUT=outputs/test.mp4` before the command. Frame counts must satisfy `num_frames % 8 == 1`.
 
 ## Model access and weights
 
@@ -60,11 +82,11 @@ The model is distributed as multiple component files. Download only the componen
 
 ## Text-to-video
 
-Use the official LTX-2.5 text-to-video pipeline described in the upstream README. A starter prompt is in `prompts/text-to-video.txt`. Confirm the current pipeline command and required component paths upstream rather than relying on stale copied commands.
+Run `bash scripts/generate.sh t2v "your prompt"`. The helper uses the official distilled LTX-2.5 pipeline. A starter prompt is in `prompts/text-to-video.txt`.
 
 ## Image-to-video
 
-Use the official LTX-2.5 image-conditioned pipeline described upstream. A starter motion prompt is in `prompts/image-to-video.txt`. Provide an input image through the exact interface documented by the selected upstream pipeline.
+Run `bash scripts/generate.sh i2v "your motion prompt" path/to/image.jpg`. The helper conditions frame 0 on your image. A starter motion prompt is in `prompts/image-to-video.txt`.
 
 ## Prompt tips
 
