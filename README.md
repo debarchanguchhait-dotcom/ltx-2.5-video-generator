@@ -1,84 +1,82 @@
 # LTX-2.5 Video Generator
 
-> **Project Guide & Integration Wrapper** — This repository is a setup and usage guide for Lightricks LTX-2.5 AI video generation. The actual model implementation and weights remain in the official upstream repository and are **not** committed here.
+> **LTX-2.5 only.** This repository is a practical setup scaffold and guide for Lightricks' official LTX-2.5 model. The model implementation and model weights remain upstream; neither is copied into this repository.
 
-## Upstream Resources
+## Official resources
 
-| Resource | Link |
-|----------|------|
-| Official Codebase | https://github.com/Lightricks/LTX-2 |
-| Model Weights (Hugging Face) | https://huggingface.co/Lightricks/LTX-2.5 |
+- **Code and inference pipelines:** https://github.com/Lightricks/LTX-2
+- **LTX-2.5 model weights:** https://huggingface.co/Lightricks/LTX-2.5
+- **PyTorch API documentation:** https://docs.ltx.io/open-source-model/integration-tools/pytorch-api
 
-**Important:** This project does **not** include the model implementation or weights. All code and weights belong to the official upstream repositories listed above.
+## Requirements
 
-## Prerequisites
+Follow the upstream requirements before attempting local generation:
 
-Before you begin, ensure your system meets the following requirements from the upstream LTX-2 project:
+- Linux with a compatible NVIDIA GPU and driver for the CUDA path
+- Python 3.12+
+- CUDA 12.7+
+- PyTorch 2.7 recommended
+- Sufficient GPU memory, system RAM, and disk space for the selected model components
 
-- **Python:** 3.12 or later
-- **CUDA:** 12.7 or later
-- **PyTorch:** 2.7 (recommended)
-- **GPU:** A capable NVIDIA GPU is required for local generation. LTX-2.5 is a large-scale video generation model that demands significant GPU memory and compute. It cannot run on an Android tablet or other low-resource devices.
+An Android tablet is not a supported local generation target for this GPU-based setup. The scripts in this repository are helpers, not a way to make the model run on unsupported hardware.
 
-## Gated Model Weights
+## What is in this repository
 
-The LTX-2.5 model weights are **gated** on Hugging Face. This means:
+- `scripts/check_environment.py` — reports OS, Python, NVIDIA driver/GPU visibility, CUDA toolkit visibility, and PyTorch CUDA availability.
+- `scripts/setup.sh` — checks basic prerequisites, clones the official upstream repository into `third_party/LTX-2`, and runs the upstream `uv sync --extra natten` setup.
+- `prompts/text-to-video.txt` — a sample text-to-video prompt.
+- `prompts/image-to-video.txt` — a sample image-to-video prompt.
+- `.gitignore` — excludes local environments, model files, and generated outputs.
 
-1. You must have a Hugging Face account.
-2. You must visit https://huggingface.co/Lightricks/LTX-2.5 and accept the license agreement.
-3. After acceptance, you can download the weights using the official tooling.
+These helper files have been committed, but **local setup and video generation have not been run or verified in this repository's environment**.
 
 ## Setup
 
-Follow the official LTX-2 repository instructions to set up the environment:
+1. Install Git, Python 3.12+, an appropriate NVIDIA driver/CUDA 12.7+ environment, and [uv](https://docs.astral.sh/uv/).
+2. Clone this repository and enter its directory.
+3. Run the read-only environment check:
 
-1. Clone the upstream repository:
    ```bash
-   git clone https://github.com/Lightricks/LTX-2.git
-   cd LTX-2
+   python3 scripts/check_environment.py
    ```
 
-2. Install dependencies (refer to the upstream README for exact commands).
+4. On a compatible Linux/NVIDIA system, run:
 
-3. Download the model weights after accepting the license on Hugging Face.
+   ```bash
+   bash scripts/setup.sh
+   ```
 
-## Text-to-Video
+   The script clones the official LTX-2 codebase into `third_party/LTX-2` and installs its dependencies. It does not download model weights or generate a video.
 
-Generate video from a text prompt using the LTX-2.5 model. Follow the official upstream documentation for:
+5. Read the upstream README and follow its current inference instructions from inside `third_party/LTX-2`.
 
-- Command-line usage
-- Python API calls
-- Configuration options (resolution, frame count, seed, etc.)
+## Model access and weights
 
-Refer to https://github.com/Lightricks/LTX-2 for the latest text-to-video workflows and examples.
+LTX-2.5 weights are hosted on Hugging Face and are subject to the model's license and access conditions. Visit https://huggingface.co/Lightricks/LTX-2.5, review and accept the applicable terms if access is offered, then follow the official download instructions.
 
-## Image-to-Video
+The model is distributed as multiple component files. Download only the components required by the pipeline you intend to run, using the exact current filenames and instructions on the model card/upstream README.
 
-Generate video from an input image using the LTX-2.5 model. Follow the official upstream documentation for:
+**Never commit model weights to this GitHub repository.** Weight files are large and governed by their own license.
 
-- Image conditioning setup
-- Motion and style parameters
-- Output configuration
+## Text-to-video
 
-Refer to https://github.com/Lightricks/LTX-2 for the latest image-to-video workflows and examples.
+Use the official LTX-2.5 text-to-video pipeline described in the upstream README. A starter prompt is in `prompts/text-to-video.txt`. Confirm the current pipeline command and required component paths upstream rather than relying on stale copied commands.
 
-## Prompt Tips
+## Image-to-video
 
-- Be specific and descriptive in your text prompts to get better results.
-- Include details about camera motion, lighting, style, and subject movement.
-- Iterate on prompts — small changes can significantly affect output quality.
-- For image-to-video, ensure input images are high quality and properly sized.
-- Experiment with different seeds to explore variations of the same prompt.
+Use the official LTX-2.5 image-conditioned pipeline described upstream. A starter motion prompt is in `prompts/image-to-video.txt`. Provide an input image through the exact interface documented by the selected upstream pipeline.
+
+## Prompt tips
+
+- Describe the subject, action, setting, lighting, and camera movement.
+- Keep motion physically coherent and avoid stacking many unrelated actions into one shot.
+- For image-to-video, describe what should move while specifying what must remain consistent.
+- Iterate on one or two prompt elements at a time.
 
 ## Licensing
 
-- **Model weights:** Gated on Hugging Face. You must accept the license at https://huggingface.co/Lightricks/LTX-2.5 before downloading.
-- **Code:** Follow the licensing terms in the upstream repository at https://github.com/Lightricks/LTX-2.
-- **This repository:** Contains only setup guides and integration notes. No model weights or proprietary code are committed here.
+The upstream code and model weights have separate licenses. The LTX-2 repository code is Apache-2.0, while LTX-2.5 model weights are governed by the LTX-2.x Community License. Read the complete terms at the upstream repositories before use, especially for commercial use.
 
-## Important Notes
+## Scope
 
-- **Model weights are NOT committed to this repository.** You must obtain them from the official Hugging Face page after accepting the license.
-- This project focuses exclusively on **LTX-2.5**. No other animation or video engines (HTML Anime, Remotion, etc.) are included or supported.
-- Local generation requires a capable NVIDIA GPU. There is no support for running on Android tablets or similar devices.
-- Always refer to the official upstream documentation for the most up-to-date setup instructions, API changes, and best practices.
+This project supports **LTX-2.5 only**. It does not include HTML Anime, Remotion, or other video-generation engines. No model weights are stored here.
